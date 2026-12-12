@@ -1,19 +1,27 @@
 # MaxBar
 
-Max's own macOS menu bar app. No Dock icon, no window, a single menu:
+A tiny macOS menu bar app with two switches. No Dock icon, no window, no settings, no network, no dependencies: one 80 KB Swift binary that does nothing until you click it.
 
-| Item | What it does |
+| Menu item | What it does |
 |---|---|
-| 不睡眠 | Holds a `PreventUserIdleSystemSleep` power assertion so the Mac does not idle-sleep; the display still turns off on its own schedule. Closing the lid still sleeps. Off at every launch. |
-| 关闭屏幕 | Runs `pmset displaysleepnow`: every display turns off, the Mac keeps running. |
-| 登录时启动 | Registers the app as a Login Item (`SMAppService`). |
+| Keep Awake | Holds a power assertion so the Mac does not idle-sleep while you are away. The display still turns off on its own schedule; closing the lid still sleeps. The cup fills with steam while it is on. |
+| Turn Off Display | Turns every display off now (`pmset displaysleepnow`). The Mac keeps running. |
+| Open at Login | Adds MaxBar to Login Items. |
+
+Keep Awake starts off at every launch. Menus follow the system language (English, 简体中文).
 
 ## Install
 
+Download the DMG from [Releases](https://github.com/max1874/maxbar/releases/latest) and drag MaxBar to Applications. Signed with Developer ID and notarized. Requires macOS 14 or later.
+
+## Build
+
 ```sh
-./scripts/install.sh   # swift build, sign with Developer ID, copy to /Applications, relaunch
+make app   # build/MaxBar.app, ad-hoc signed
 ```
 
-## Check it works
+Check Keep Awake is working: `pmset -g assertions | grep MaxBar`.
 
-`pmset -g assertions | grep MaxBar` lists `MaxBar: 不睡眠` while 不睡眠 is checked and nothing after it is unchecked.
+## License
+
+MIT

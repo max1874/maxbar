@@ -1,0 +1,17 @@
+# maxbar
+
+Max's menu bar app, public. The whole product is `Sources/MaxBar/main.swift`; keep it that small: every feature has to earn its lines, and nothing may run while the menu is closed (no timers, polling, or observers).
+
+## Essential variable
+
+- Keep Awake: `pmset -g assertions | grep MaxBar` shows a `PreventUserIdleSystemSleep` assertion named `MaxBar` while checked, and none after unchecking.
+- Turn Off Display: `pmset -g log | grep -i "display is turned off"` gains a line at the click.
+
+## Release
+
+Max's Mac runs exactly the published release, never a local build.
+
+1. Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Contents/Info.plist`, commit, push `main`.
+2. `make release` (`asc notarize maxbar`, from `max1874/apple-developer`) writes `build/MaxBar-<version>.dmg` and its `.sha256`.
+3. `gh release create v<version> build/MaxBar-<version>.dmg build/MaxBar-<version>.dmg.sha256`.
+4. `make install` downloads that release and replaces `/Applications/MaxBar.app`.

@@ -4,70 +4,66 @@ import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private var awakeItem: NSMenuItem!
-    private var loginItem: NSMenuItem!
+    private let menu = NSMenu()
     private var assertion: IOPMAssertionID?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let menu = NSMenu()
         menu.delegate = self
-        awakeItem = menu.addItem(withTitle: "不睡眠", action: #selector(toggleAwake), keyEquivalent: "")
-        menu.addItem(withTitle: "关闭屏幕", action: #selector(sleepDisplays), keyEquivalent: "")
+        add("Keep Awake", #selector(toggleAwake))
+        add("Turn Off Display", #selector(sleepDisplays))
         menu.addItem(.separator())
-        loginItem = menu.addItem(withTitle: "登录时启动", action: #selector(toggleLogin), keyEquivalent: "")
-        menu.addItem(withTitle: "退出", action: #selector(quit), keyEquivalent: "q")
-        menu.items.forEach { $0.target = self }
+        add("Open at Login", #selector(toggleLogin))
+        add("Quit", #selector(quit), key: "q")
         statusItem.menu = menu
         render()
     }
 
-    // Login Items can also be changed in System Settings, so read the state each time the menu opens.
+    // Read on open: Login Items can also change in System Settings.
     func menuNeedsUpdate(_ menu: NSMenu) {
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.items[0].state = assertion == nil ? .off : .on
+        menu.items[3].state = SMAppService.mainApp.status == .enabled ? .on : .off
     }
 
-    // Keeps the system awake; the display still turns off on its own schedule or via 关闭屏幕.
+    // Prevents idle system sleep only: the display still turns off on schedule.
     @objc private func toggleAwake() {
         if let id = assertion {
             IOPMAssertionRelease(id)
             assertion = nil
         } else {
             var id = IOPMAssertionID(0)
-            let result = IOPMAssertionCreateWithName(
-                kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
-                IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "MaxBar: 不睡眠" as CFString,
-                &id
-            )
-            if result == kIOReturnSuccess { assertion = id }
+            let type = kIOPMAssertionTypePreventUserIdleSystemSleep as CFString
+            if IOPMAssertionCreateWithName(type, IOPMAssertionLevel(kIOPMAssertionLevelOn), "MaxBar" as CFString, &id) == kIOReturnSuccess {
+                assertion = id
+            }
         }
         render()
     }
 
+    // Apple silicon has no public API for this; pmset is what the system ships.
     @objc private func sleepDisplays() {
         _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/pmset"), arguments: ["displaysleepnow"])
     }
 
     @objc private func toggleLogin() {
-        let service = SMAppService.mainApp
-        try? service.status == .enabled ? service.unregister() : service.register()
+        let app = SMAppService.mainApp
+        try? app.status == .enabled ? app.unregister() : app.register()
     }
 
     @objc private func quit() {
         NSApp.terminate(nil)
     }
 
+    private func add(_ title: String, _ action: Selector, key: String = "") {
+        menu.addItem(withTitle: NSLocalizedString(title, comment: ""), action: action, keyEquivalent: key).target = self
+    }
+
     private func render() {
-        let awake = assertion != nil
-        awakeItem.state = awake ? .on : .off
-        let image = NSImage(systemSymbolName: awake ? "cup.and.heat.waves.fill" : "cup.and.saucer", accessibilityDescription: "MaxBar")
+        let image = NSImage(systemSymbolName: assertion == nil ? "cup.and.saucer" : "cup.and.heat.waves.fill", accessibilityDescription: "MaxBar")
         image?.isTemplate = true
         statusItem.button?.image = image
-        statusItem.button?.toolTip = awake ? "MaxBar：不睡眠中" : "MaxBar"
     }
 }
 
-let app = NSApplication.shared
 let delegate = AppDelegate()
-app.delegate = delegate
-app.run()
+NSApplication.shared.delegate = delegate
+NSApplication.shared.run()
