@@ -1,6 +1,6 @@
 # maxbar
 
-Max's menu bar app, public. The whole product is three files in `Sources/MaxBar/`: `main.swift` (menu, switches, hot key), `Monitor.swift` (readings), `Panel.swift` (their SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the menu is closed (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is checked. Readings start in `menuWillOpen` and stop in `menuDidClose`; SwiftUI loads on the first open, not at launch.
+Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"). The whole product is four files in `Sources/MaxBar/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on. Readings start when the panel shows and stop when it hides.
 
 ## Essential variable
 
@@ -8,8 +8,8 @@ Max's menu bar app, public. The whole product is three files in `Sources/MaxBar/
 - Turn Off Display: `pmset -g log | grep "Display is turned off"` gains a line at the click.
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
-- Readings: with the menu open, `pgrep -x top` shows one `top` child of MaxBar and the panel matches `top -l 2 -s 1 -o cpu`; after closing it, no `top` is left.
-- ⌃⇧⌘M (Max, 2026-12-13: icon and panel appear together, and go together): from any app the icon appears with its menu open (a `top` child appears); pressed again or on any close, menu and icon both go (the `top` child ends). The icon is never shown otherwise.
+- Readings: with the panel up, `pgrep -x top` shows one `top` child of MaxBar and the panel matches `top -l 2 -s 1 -o cpu`; after it hides, no `top` is left.
+- ⌃⇧⌘M (Max, 2026-12-13: summon, then put away with the same key): from any app the panel appears without activating MaxBar (a `top` child appears); the key again, Esc, or a click elsewhere hides it (the `top` child ends).
 
 ## Release
 

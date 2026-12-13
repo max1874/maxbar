@@ -1,19 +1,39 @@
 import SwiftUI
 
-/// The live readings at the top of the menu, laid out after iStat Menus and Stats:
-/// cards, a ring per resource, color-keyed legends, values right-aligned with smaller units.
+/// MaxBar's whole interface, laid out after iStat Menus and Stats:
+/// cards, a ring per resource, color-keyed legends, values right-aligned with smaller units, then the switches.
 struct Panel: View {
-    let monitor: SystemMonitor
+    let app: MaxBar
+    private var monitor: SystemMonitor { app.monitor }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             cpu
             memory
             processes
+            switches
+            HStack {
+                Button("Turn Off Display", action: app.turnOffDisplay)
+                Button("Activity Monitor", action: app.openActivityMonitor)
+                Spacer()
+                Button("Quit") { NSApp.terminate(nil) }
+            }
+            .controlSize(.small)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(width: 300)
+        .padding(12)
+        .frame(width: 320)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.primary.opacity(0.1)))
+    }
+
+    private var switches: some View {
+        Card {
+            VStack(spacing: 6) {
+                Switch("Keep Awake", isOn: app.keepAwake, set: app.setKeepAwake)
+                Switch("Display Off After 10s", isOn: app.quickOff, set: app.setQuickOff)
+                Switch("Open at Login", isOn: app.openAtLogin, set: app.setOpenAtLogin)
+            }
+        }
     }
 
     private var cpu: some View {
@@ -88,6 +108,26 @@ struct Panel: View {
         let gb = Double(value) / 1_073_741_824
         let (number, unit) = gb >= 1 ? (String(format: "%.1f", gb), "GB") : (String(format: "%.0f", gb * 1024), "MB")
         return Text(verbatim: number) + Text(verbatim: " " + unit).font(.system(size: 9, weight: .medium)).foregroundStyle(.secondary)
+    }
+}
+
+private struct Switch: View {
+    let title: LocalizedStringKey
+    let isOn: Bool
+    let set: (Bool) -> Void
+
+    init(_ title: LocalizedStringKey, isOn: Bool, set: @escaping (Bool) -> Void) {
+        self.title = title
+        self.isOn = isOn
+        self.set = set
+    }
+
+    var body: some View {
+        HStack {
+            Text(title).font(.system(size: 12))
+            Spacer()
+            Toggle("", isOn: Binding(get: { isOn }, set: set)).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+        }
     }
 }
 
