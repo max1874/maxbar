@@ -1,15 +1,15 @@
-# maxbar
+# mira
 
-Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"). The whole product is four files in `Sources/MaxBar/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on. Readings start when the panel shows and stop when it hides.
+Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"; with the bar gone, MaxBar became Mira, Latin for "look", in 1.7.0). The whole product is four files in `Sources/Mira/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on. Readings start when the panel shows and stop when it hides.
 
 ## Essential variable
 
-- Keep Awake: `pmset -g assertions | grep MaxBar` shows a `PreventUserIdleSystemSleep` assertion named `MaxBar` while checked, and none after unchecking.
+- Keep Awake: `pmset -g assertions | grep Mira` shows a `PreventUserIdleSystemSleep` assertion named `Mira` while checked, and none after unchecking.
 - Turn Off Display: `pmset -g log | grep "Display is turned off"` gains a line at the click.
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
-- Readings: with the panel up, the numbers change every second and match `top -l 2 -s 1 -o cpu` within a few points (`ps` gives a recent average, and has no kernel_task); after it hides, MaxBar's CPU time (`ps -o time= -p $(pgrep -x MaxBar)`) stops growing.
-- ⌃⇧⌘M (Max, 2026-12-13: summon, then put away with the same key): from any app the panel appears without activating MaxBar; the key again, Esc, or a click elsewhere hides it.
+- Readings: with the panel up, the numbers change every second and match `top -l 2 -s 1 -o cpu` within a few points (`ps` gives a recent average, and has no kernel_task); after it hides, Mira's CPU time (`ps -o time= -p $(pgrep -x Mira)`) stops growing.
+- ⌃⇧⌘M (Max, 2026-12-13: summon, then put away with the same key): from any app the panel appears without activating Mira; the key again, Esc, or a click elsewhere hides it.
 
 ## Performance
 
@@ -28,6 +28,6 @@ What holds these numbers: no SwiftUI animation in the panel (each frame re-lays 
 Max's Mac runs exactly the published release, never a local build.
 
 1. Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Contents/Info.plist`, commit, push `main`.
-2. `make release` (`asc notarize maxbar`, from `max1874/apple-developer`) writes `build/MaxBar-<version>.dmg` and its `.sha256`.
-3. `gh release create v<version> build/MaxBar-<version>.dmg build/MaxBar-<version>.dmg.sha256`.
-4. `make install` downloads that release and replaces `/Applications/MaxBar.app`.
+2. `make release` (`asc notarize mira`, from `max1874/apple-developer`) writes `build/Mira-<version>.dmg` and its `.sha256`.
+3. `gh release create v<version> build/Mira-<version>.dmg build/Mira-<version>.dmg.sha256`.
+4. `make install` downloads that release and replaces `/Applications/Mira.app`.

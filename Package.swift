@@ -3,13 +3,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "maxbar",
+    name: "mira",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "MaxBar", targets: ["MaxBar"])
+        .executable(name: "Mira", targets: ["Mira"])
     ],
     targets: [
-        .executableTarget(name: "MaxBar")
+        .executableTarget(name: "Mira")
     ],
     swiftLanguageModes: [.v5]
 )

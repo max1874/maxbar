@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// MaxBar's whole interface, laid out after iStat Menus and Stats:
+/// Mira's whole interface, laid out after iStat Menus and Stats:
 /// cards, a ring per resource, color-keyed legends, values right-aligned with smaller units, then the switches.
 struct Panel: View {
-    let app: MaxBar
+    let app: Mira
     private var monitor: SystemMonitor { app.monitor }
 
     var body: some View {

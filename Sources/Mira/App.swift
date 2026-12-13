@@ -5,9 +5,9 @@ import Observation
 import ServiceManagement
 import SwiftUI
 
-/// Everything MaxBar does. Nothing runs while the panel is hidden, except the idle timer of
+/// Everything Mira does. Nothing runs while the panel is hidden, except the idle timer of
 /// Display Off After 10s while that is on.
-@Observable final class MaxBar {
+@Observable final class Mira {
     private static let quickOffKey = "quickDisplayOff"
     private static let quickOffDelay: TimeInterval = 10
 
@@ -45,7 +45,7 @@ import SwiftUI
         } else if assertion == nil, on {
             var id = IOPMAssertionID(0)
             let type = kIOPMAssertionTypePreventUserIdleSystemSleep as CFString
-            if IOPMAssertionCreateWithName(type, IOPMAssertionLevel(kIOPMAssertionLevelOn), "MaxBar" as CFString, &id) == kIOReturnSuccess {
+            if IOPMAssertionCreateWithName(type, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Mira" as CFString, &id) == kIOReturnSuccess {
                 assertion = id
             }
         }
@@ -108,15 +108,15 @@ import SwiftUI
     private func registerHotKey() {
         var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, _, app in
-            Unmanaged<MaxBar>.fromOpaque(app!).takeUnretainedValue().toggle()
+            Unmanaged<Mira>.fromOpaque(app!).takeUnretainedValue().toggle()
             return noErr
         }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), nil)
-        let id = EventHotKeyID(signature: OSType(0x4D584252), id: 1) // "MXBR"
+        let id = EventHotKeyID(signature: OSType(0x4D495241), id: 1) // "MIRA"
         RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | shiftKey | cmdKey), id, GetApplicationEventTarget(), 0, &hotKey)
     }
 }
 
-/// Floats over everything like Spotlight without activating MaxBar, so the app you were in keeps its menus.
+/// Floats over everything like Spotlight without activating Mira, so the app you were in keeps its menus.
 /// Esc, a click elsewhere, or the hot key again puts it away.
 final class FloatingPanel: NSPanel {
     private let onHide: () -> Void
