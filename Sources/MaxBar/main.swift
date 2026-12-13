@@ -1,6 +1,8 @@
 import AppKit
+import Carbon.HIToolbox
 import IOKit.pwr_mgt
 import ServiceManagement
+import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let quickOffKey = "quickDisplayOff"
@@ -8,31 +10,93 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
+    private let monitor = SystemMonitor()
+    private let panelItem = NSMenuItem()
     private var awakeItem: NSMenuItem!
     private var quickOffItem: NSMenuItem!
     private var loginItem: NSMenuItem!
     private var assertion: IOPMAssertionID?
     private var idleTimer: Timer?
     private var displayOffSent = false
+    private var hotKey: EventHotKeyRef?
+    private var menuOpen = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         menu.delegate = self
+        menu.addItem(panelItem)
+        menu.addItem(.separator())
         awakeItem = add("Keep Awake", #selector(toggleAwake))
         quickOffItem = add("Display Off After 10s", #selector(toggleQuickOff))
         add("Turn Off Display", #selector(sleepDisplays))
         menu.addItem(.separator())
+        add("Activity Monitor", #selector(openActivityMonitor))
+        add("Hide Icon", #selector(hideIcon), key: "m").keyEquivalentModifierMask = [.control, .shift, .command]
         loginItem = add("Open at Login", #selector(toggleLogin))
         add("Quit", #selector(quit), key: "q")
+        statusItem.autosaveName = "MaxBar" // the system remembers whether the icon is hidden
         statusItem.menu = menu
+        registerHotKey()
         if UserDefaults.standard.bool(forKey: Self.quickOffKey) { checkIdle() }
         render()
     }
 
-    // Read on open: Login Items can also change in System Settings.
+    // Opening MaxBar again from Finder or Spotlight brings a hidden icon back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        statusItem.isVisible = true
+        return false
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        monitor.stop()
+    }
+
+    // Runs before the menu lays out. SwiftUI loads with the first open, not at launch;
+    // login state is read each time because it can also change in System Settings.
     func menuNeedsUpdate(_ menu: NSMenu) {
+        if panelItem.view == nil {
+            let panel = NSHostingView(rootView: Panel(monitor: monitor))
+            panel.frame.size = panel.fittingSize
+            panelItem.view = panel
+        }
         awakeItem.state = assertion == nil ? .off : .on
         quickOffItem.state = idleTimer == nil ? .off : .on
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        menuOpen = true
+        monitor.start()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        menuOpen = false
+        monitor.stop()
+    }
+
+    // ⌃⇧⌘M from anywhere. A Carbon hot key needs no Accessibility permission and costs nothing until pressed.
+    private func registerHotKey() {
+        var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, _, delegate in
+            let app = Unmanaged<AppDelegate>.fromOpaque(delegate!).takeUnretainedValue()
+            app.toggleIcon()
+            return noErr
+        }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), nil)
+        let id = EventHotKeyID(signature: OSType(0x4D584252), id: 1) // "MXBR"
+        RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | shiftKey | cmdKey), id, GetApplicationEventTarget(), 0, &hotKey)
+    }
+
+    // With the menu open the key may also reach the menu item, so it only hides there; a toggle could undo it.
+    private func toggleIcon() {
+        menuOpen ? hideIcon() : statusItem.isVisible.toggle()
+    }
+
+    @objc private func hideIcon() {
+        menu.cancelTracking()
+        statusItem.isVisible = false
+    }
+
+    @objc private func openActivityMonitor() {
+        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"), configuration: .init())
     }
 
     // Prevents idle system sleep only: the display still turns off on schedule.

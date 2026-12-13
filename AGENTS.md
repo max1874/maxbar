@@ -1,12 +1,15 @@
 # maxbar
 
-Max's menu bar app, public. The whole product is `Sources/MaxBar/main.swift`; keep it that small: every feature has to earn its lines, and nothing may run while the menu is closed (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is checked.
+Max's menu bar app, public. The whole product is three files in `Sources/MaxBar/`: `main.swift` (menu, switches, hot key), `Monitor.swift` (readings), `Panel.swift` (their SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the menu is closed (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is checked. Readings start in `menuWillOpen` and stop in `menuDidClose`; SwiftUI loads on the first open, not at launch.
 
 ## Essential variable
 
 - Keep Awake: `pmset -g assertions | grep MaxBar` shows a `PreventUserIdleSystemSleep` assertion named `MaxBar` while checked, and none after unchecking.
 - Turn Off Display: `pmset -g log | grep "Display is turned off"` gains a line at the click.
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
+
+- Readings: with the menu open, `pgrep -x top` shows one `top` child of MaxBar and the panel matches `top -l 2 -s 1 -o cpu`; after closing it, no `top` is left.
+- ⌃⇧⌘M: hides and shows the icon from any app; `defaults read com.max1874.maxbar "NSStatusItem Visible MaxBar"` follows it.
 
 ## Release
 
