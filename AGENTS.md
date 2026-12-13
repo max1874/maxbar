@@ -9,7 +9,7 @@ Max's menu bar app, public. The whole product is three files in `Sources/MaxBar/
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
 - Readings: with the menu open, `pgrep -x top` shows one `top` child of MaxBar and the panel matches `top -l 2 -s 1 -o cpu`; after closing it, no `top` is left.
-- ⌃⇧⌘M: hides and shows the icon from any app; `defaults read com.max1874.maxbar "NSStatusItem Visible MaxBar"` follows it.
+- ⌃⇧⌘M: from any app opens the menu (a `top` child appears) and shows a hidden icon until it closes; pressed again, closes it (the `top` child ends). With Show Icon in Menu Bar unchecked the icon is gone again afterwards.
 
 ## Release
 

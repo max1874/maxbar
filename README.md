@@ -11,7 +11,7 @@ It reads nothing until you click it. Stats and iStat Menus sample the system aro
 | Display Off After 10s | Turns the displays off after 10 seconds without keyboard or mouse input, unless a video or call is holding the display on. Your own System Settings timeout is never changed: uncheck this and it applies again. Remembered across launches. Uses one timer wakeup per 10 seconds while on, none while off. |
 | Turn Off Display | Turns every display off now (`pmset displaysleepnow`). The Mac keeps running. |
 | Activity Monitor | Opens Activity Monitor for the full picture. |
-| Hide Icon (⌃⇧⌘M) | Hides the menu bar icon. ⌃⇧⌘M from anywhere shows or hides it; opening MaxBar again also brings it back. |
+| Show Icon in Menu Bar | Uncheck to keep the menu bar clear. ⌃⇧⌘M from anywhere opens the menu, showing the icon until the menu closes; pressed again, it closes the menu. Opening MaxBar again does the same. |
 | Open at Login | Adds MaxBar to Login Items. |
 
 Keep Awake starts off at every launch. Menus follow the system language (English, 简体中文).

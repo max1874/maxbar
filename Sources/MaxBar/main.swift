@@ -6,6 +6,7 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let quickOffKey = "quickDisplayOff"
+    private static let showIconKey = "showIcon"
     private static let quickOffDelay: TimeInterval = 10
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -15,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var awakeItem: NSMenuItem!
     private var quickOffItem: NSMenuItem!
     private var loginItem: NSMenuItem!
+    private var iconItem: NSMenuItem!
     private var assertion: IOPMAssertionID?
     private var idleTimer: Timer?
     private var displayOffSent = false
@@ -30,19 +32,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Turn Off Display", #selector(sleepDisplays))
         menu.addItem(.separator())
         add("Activity Monitor", #selector(openActivityMonitor))
-        add("Hide Icon", #selector(hideIcon), key: "m").keyEquivalentModifierMask = [.control, .shift, .command]
+        iconItem = add("Show Icon in Menu Bar", #selector(toggleShowIcon))
         loginItem = add("Open at Login", #selector(toggleLogin))
         add("Quit", #selector(quit), key: "q")
-        statusItem.autosaveName = "MaxBar" // the system remembers whether the icon is hidden
+        statusItem.autosaveName = "MaxBar" // keeps its place in the menu bar
+        statusItem.isVisible = showsIcon
         statusItem.menu = menu
         registerHotKey()
         if UserDefaults.standard.bool(forKey: Self.quickOffKey) { checkIdle() }
         render()
     }
 
-    // Opening MaxBar again from Finder or Spotlight brings a hidden icon back.
+    // Opening MaxBar again from Finder or Spotlight does what ⌃⇧⌘M does.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        statusItem.isVisible = true
+        summon()
         return false
     }
 
@@ -55,12 +58,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         if panelItem.view == nil {
             let panel = NSHostingView(rootView: Panel(monitor: monitor))
+            panel.sizingOptions = [] // fixed size: resizing as readings change re-entered the menu layout
             panel.frame.size = panel.fittingSize
             panelItem.view = panel
         }
         awakeItem.state = assertion == nil ? .off : .on
         quickOffItem.state = idleTimer == nil ? .off : .on
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        iconItem.state = showsIcon ? .on : .off
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -71,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuDidClose(_ menu: NSMenu) {
         menuOpen = false
         monitor.stop()
+        statusItem.isVisible = showsIcon
     }
 
     // ⌃⇧⌘M from anywhere. A Carbon hot key needs no Accessibility permission and costs nothing until pressed.
@@ -78,21 +84,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, _, delegate in
             let app = Unmanaged<AppDelegate>.fromOpaque(delegate!).takeUnretainedValue()
-            app.toggleIcon()
+            app.summon()
             return noErr
         }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), nil)
         let id = EventHotKeyID(signature: OSType(0x4D584252), id: 1) // "MXBR"
         RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | shiftKey | cmdKey), id, GetApplicationEventTarget(), 0, &hotKey)
     }
 
-    // With the menu open the key may also reach the menu item, so it only hides there; a toggle could undo it.
-    private func toggleIcon() {
-        menuOpen ? hideIcon() : statusItem.isVisible.toggle()
+    // ⌃⇧⌘M opens the menu, showing a hidden icon until it closes; pressed again, it closes the menu.
+    private func summon() {
+        if menuOpen { return menu.cancelTracking() }
+        statusItem.isVisible = true
+        DispatchQueue.main.async { self.statusItem.button?.performClick(nil) } // after the icon has a place to open from
     }
 
-    @objc private func hideIcon() {
-        menu.cancelTracking()
-        statusItem.isVisible = false
+    private var showsIcon: Bool { UserDefaults.standard.object(forKey: Self.showIconKey) as? Bool ?? true }
+
+    // Applied when the menu closes, which clicking this item does.
+    @objc private func toggleShowIcon() {
+        UserDefaults.standard.set(!showsIcon, forKey: Self.showIconKey)
     }
 
     @objc private func openActivityMonitor() {
@@ -171,7 +181,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func render() {
-        let image = NSImage(systemSymbolName: assertion == nil ? "infinity" : "infinity.circle.fill", accessibilityDescription: "MaxBar")
+        // 16 pt semibold: the default 13 pt regular sits small and light beside other apps' menu bar icons.
+        let image = NSImage(systemSymbolName: assertion == nil ? "infinity" : "infinity.circle.fill", accessibilityDescription: "MaxBar")?
+            .withSymbolConfiguration(.init(pointSize: 16, weight: .semibold))
         image?.isTemplate = true
         statusItem.button?.image = image
     }

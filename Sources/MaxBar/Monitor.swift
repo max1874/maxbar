@@ -76,7 +76,8 @@ struct MemoryUsage {
         if let known = identities[pid] { return known }
         var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
         let path = proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 ? String(cString: buffer) : nil
-        let app = NSRunningApplication(processIdentifier: pid)
+        // Root processes have no readable path; asking NSRunningApplication about them logs a task-port error.
+        let app = path == nil ? nil : NSRunningApplication(processIdentifier: pid)
         let name = app?.localizedName ?? path.map { ($0 as NSString).lastPathComponent } ?? fallback
         let bundle = path.flatMap { path in path.range(of: ".app/").map { String(path[..<$0.lowerBound]) + ".app" } }
         let icon = app?.icon ?? bundle.map { NSWorkspace.shared.icon(forFile: $0) } ?? NSWorkspace.shared.icon(for: .unixExecutable)
