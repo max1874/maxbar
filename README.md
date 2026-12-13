@@ -4,7 +4,7 @@ A tiny macOS menu bar app with two switches. No Dock icon, no window, no setting
 
 | Menu item | What it does |
 |---|---|
-| Keep Awake | Holds a power assertion so the Mac does not idle-sleep while you are away. The display still turns off on its own schedule; closing the lid still sleeps. The cup fills with steam while it is on. |
+| Keep Awake | Holds a power assertion so the Mac does not idle-sleep while you are away. The display still turns off on its own schedule; closing the lid still sleeps. The ∞ icon gets a filled circle while it is on. |
 | Display Off After 10s | Turns the displays off after 10 seconds without keyboard or mouse input, unless a video or call is holding the display on. Your own System Settings timeout is never changed: uncheck this and it applies again. Remembered across launches. Uses one timer wakeup per 10 seconds while on, none while off. |
 | Turn Off Display | Turns every display off now (`pmset displaysleepnow`). The Mac keeps running. |
 | Open at Login | Adds MaxBar to Login Items. |

@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func render() {
-        let image = NSImage(systemSymbolName: assertion == nil ? "cup.and.saucer" : "cup.and.heat.waves.fill", accessibilityDescription: "MaxBar")
+        let image = NSImage(systemSymbolName: assertion == nil ? "infinity" : "infinity.circle.fill", accessibilityDescription: "MaxBar")
         image?.isTemplate = true
         statusItem.button?.image = image
     }
