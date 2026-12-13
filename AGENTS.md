@@ -1,11 +1,12 @@
 # maxbar
 
-Max's menu bar app, public. The whole product is `Sources/MaxBar/main.swift`; keep it that small: every feature has to earn its lines, and nothing may run while the menu is closed (no timers, polling, or observers).
+Max's menu bar app, public. The whole product is `Sources/MaxBar/main.swift`; keep it that small: every feature has to earn its lines, and nothing may run while the menu is closed (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is checked.
 
 ## Essential variable
 
 - Keep Awake: `pmset -g assertions | grep MaxBar` shows a `PreventUserIdleSystemSleep` assertion named `MaxBar` while checked, and none after unchecking.
-- Turn Off Display: `pmset -g log | grep -i "display is turned off"` gains a line at the click.
+- Turn Off Display: `pmset -g log | grep "Display is turned off"` gains a line at the click.
+- Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
 ## Release
 
