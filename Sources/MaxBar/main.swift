@@ -6,7 +6,6 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let quickOffKey = "quickDisplayOff"
-    private static let showIconKey = "showIcon"
     private static let quickOffDelay: TimeInterval = 10
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -16,7 +15,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var awakeItem: NSMenuItem!
     private var quickOffItem: NSMenuItem!
     private var loginItem: NSMenuItem!
-    private var iconItem: NSMenuItem!
     private var assertion: IOPMAssertionID?
     private var idleTimer: Timer?
     private var displayOffSent = false
@@ -32,11 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Turn Off Display", #selector(sleepDisplays))
         menu.addItem(.separator())
         add("Activity Monitor", #selector(openActivityMonitor))
-        iconItem = add("Show Icon in Menu Bar", #selector(toggleShowIcon))
         loginItem = add("Open at Login", #selector(toggleLogin))
         add("Quit", #selector(quit), key: "q")
         statusItem.autosaveName = "MaxBar" // keeps its place in the menu bar
-        statusItem.isVisible = showsIcon
+        statusItem.isVisible = false // the icon exists only while its menu is open
         statusItem.menu = menu
         registerHotKey()
         if UserDefaults.standard.bool(forKey: Self.quickOffKey) { checkIdle() }
@@ -65,7 +62,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         awakeItem.state = assertion == nil ? .off : .on
         quickOffItem.state = idleTimer == nil ? .off : .on
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        iconItem.state = showsIcon ? .on : .off
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -76,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuDidClose(_ menu: NSMenu) {
         menuOpen = false
         monitor.stop()
-        statusItem.isVisible = showsIcon
+        statusItem.isVisible = false
     }
 
     // ⌃⇧⌘M from anywhere. A Carbon hot key needs no Accessibility permission and costs nothing until pressed.
@@ -91,18 +87,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | shiftKey | cmdKey), id, GetApplicationEventTarget(), 0, &hotKey)
     }
 
-    // ⌃⇧⌘M opens the menu, showing a hidden icon until it closes; pressed again, it closes the menu.
+    // ⌃⇧⌘M brings up the icon with its menu; pressed again, both go (closing the menu any other way does the same).
     private func summon() {
         if menuOpen { return menu.cancelTracking() }
         statusItem.isVisible = true
         DispatchQueue.main.async { self.statusItem.button?.performClick(nil) } // after the icon has a place to open from
-    }
-
-    private var showsIcon: Bool { UserDefaults.standard.object(forKey: Self.showIconKey) as? Bool ?? true }
-
-    // Applied when the menu closes, which clicking this item does.
-    @objc private func toggleShowIcon() {
-        UserDefaults.standard.set(!showsIcon, forKey: Self.showIconKey)
     }
 
     @objc private func openActivityMonitor() {

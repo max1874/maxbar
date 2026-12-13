@@ -9,7 +9,7 @@ Max's menu bar app, public. The whole product is three files in `Sources/MaxBar/
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
 - Readings: with the menu open, `pgrep -x top` shows one `top` child of MaxBar and the panel matches `top -l 2 -s 1 -o cpu`; after closing it, no `top` is left.
-- ⌃⇧⌘M: from any app opens the menu (a `top` child appears) and shows a hidden icon until it closes; pressed again, closes it (the `top` child ends). With Show Icon in Menu Bar unchecked the icon is gone again afterwards.
+- ⌃⇧⌘M (Max, 2026-12-13: icon and panel appear together, and go together): from any app the icon appears with its menu open (a `top` child appears); pressed again or on any close, menu and icon both go (the `top` child ends). The icon is never shown otherwise.
 
 ## Release
 
