@@ -163,7 +163,6 @@ private struct Ring: View {
             }
         }
         .frame(width: 66, height: 66)
-        .animation(.easeOut(duration: 0.3), value: value)
     }
 }
 

@@ -8,8 +8,20 @@ Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我�
 - Turn Off Display: `pmset -g log | grep "Display is turned off"` gains a line at the click.
 - Display Off After 10s: with it checked and no input for 10 s, that same line appears about 10 s after the last input, again after every wake; never while `pmset -g assertions` shows `PreventUserIdleDisplaySleep 1`.
 
-- Readings: with the panel up, `pgrep -x top` shows one `top` child of MaxBar and the panel matches `top -l 2 -s 1 -o cpu`; after it hides, no `top` is left.
-- ⌃⇧⌘M (Max, 2026-12-13: summon, then put away with the same key): from any app the panel appears without activating MaxBar (a `top` child appears); the key again, Esc, or a click elsewhere hides it (the `top` child ends).
+- Readings: with the panel up, the numbers change every second and match `top -l 2 -s 1 -o cpu` within a few points (`ps` gives a recent average, and has no kernel_task); after it hides, MaxBar's CPU time (`ps -o time= -p $(pgrep -x MaxBar)`) stops growing.
+- ⌃⇧⌘M (Max, 2026-12-13: summon, then put away with the same key): from any app the panel appears without activating MaxBar; the key again, Esc, or a click elsewhere hides it.
+
+## Performance
+
+Max, 2026-12-13: "性能优化到极致吧，包括响应和占用". Measured on his Mac with a scratch harness that compiles these sources and shows the panel off screen (`task_info` footprint, `getrusage` CPU):
+
+| | 1.5.0 | 1.6.0 |
+|---|---|---|
+| CPU while the panel is up | ~34% of a core (SwiftUI ring animation 19%, `top` 15%) plus a 1 s burst as `top` starts | ~4% (app 1%, `ps` ~2.8%) |
+| CPU and processes on screen | after 1–2 s | processes in ~0.15 s, CPU split after 1 s |
+| Footprint hidden, after use | 22.5 MB | 19.5 MB |
+
+What holds these numbers: no SwiftUI animation in the panel (each frame re-lays out the whole hosting view), one `ps -A -r -o pid=,%cpu=,ucomm=` per second (`comm` doubles its cost), and the panel kept after hiding (releasing it frees nothing, SwiftUI keeps its memory, and rebuilding costs ~35 ms). The first summon after launch builds the panel, ~85 ms; pre-building it at launch would cut that to ~10 ms but hold ~12 MB from login even on days the panel is never opened.
 
 ## Release
 
