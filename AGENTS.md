@@ -1,6 +1,6 @@
 # mira
 
-Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"; with the bar gone, MaxBar became Mira, Latin for "look", in 1.7.0). The whole product is four files in `Sources/Mira/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on. Readings start when the panel shows and stop when it hides.
+Max's summon-on-demand panel, public (2026-12-13 Max dropped the menu bar: "我直接有需要的时候呼出 app 就好了", "菜单栏的复杂逻辑都去掉吧"; with the bar gone, MaxBar became Mira in 1.7.0: "look!" in Spanish and Italian, and the star whose name is Latin for "wonderful", which brightens and fades from view). The whole product is four files in `Sources/Mira/`: `main.swift` (launch), `App.swift` (state, switches, hot key, the floating panel window), `Monitor.swift` (readings), `Panel.swift` (the SwiftUI view). Keep it that small: every feature has to earn its lines, and nothing may run while the panel is hidden (no timers, polling, or observers), except the one-shot idle timer of Display Off After 10s while that is on. Readings start when the panel shows and stop when it hides.
 
 ## Essential variable
 
